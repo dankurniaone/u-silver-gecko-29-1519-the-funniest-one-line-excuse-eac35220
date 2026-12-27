@@ -1,31 +1,27 @@
 import os
-from pathlib import Path
 
 LINE = (
-    "Sorry, Pak Dimas, you read Monday's agenda like a bedtime story, "
-    "so my notebook kept my cheek print like a pillow."
+    "Sorry, Bu Ratna, I nodded along to your budget slide until my forehead "
+    "signed it. The ink on my brow is the most honest approval I've given "
+    "all year."
 )
+assert 1 <= len(LINE) <= 160
 
 
-def destinations():
-    places = []
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if configured:
-        places.append(Path(configured))
-    for fallback in (Path("/output"), Path("./output")):
-        if fallback not in places:
-            places.append(fallback)
-    return places
-
-
-def main():
-    for place in destinations():
+def write_entry():
+    targets = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        targets.append(env_dir)
+    targets.extend(["/output", "output"])
+    for directory in targets:
         try:
-            place.mkdir(parents=True, exist_ok=True)
-            (place / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+            os.makedirs(directory, exist_ok=True)
+            with open(os.path.join(directory, "entry.txt"), "w", encoding="utf-8") as fh:
+                fh.write(LINE + "\n")
         except OSError:
             continue
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
